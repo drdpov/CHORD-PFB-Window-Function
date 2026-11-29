@@ -1,0 +1,57 @@
+\subsection{Equal-cost comparison}
+Each prototype is a length-$4M$ windowed sinc, with cutoff $1/M$ in units of
+Nyquist. We multiply a rectangular-window FIR sinc by a periodic Hamming,
+Hann, or Dolph--Chebyshev window and normalize the coefficients to unit
+$\ell_2$ norm. ``60 dB'' is the Chebyshev \emph{window} sidelobe parameter;
+it is not the rejection of the resulting PFB. Figure~\ref{fig:prototypes}
+shows the resulting prototypes with signed 18-bit Q1.17 coefficients.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{assets/prototype_response.pdf}
+\caption{Power response of the three Q1.17 prototypes, normalized to unity
+at channel center. The left panel resolves the transition through the nearest
+neighbor; the right panel shows individual sidelobes. A single offset need
+not give the same ordering as the maximum over offsets.}
+\label{fig:prototypes}
+\end{figure}
+
+For a tone swept about bin $k=4096$, let $P_j$ be its phase-averaged power
+in bin $j$, normalized to the centered response in $k$. Scalloping is the
+largest loss in $P_k$ over the sweep. Adjacent rejection uses the larger of
+$P_{k-1}$ and $P_{k+1}$ \emph{at zero offset}. At each nonzero offset the
+desired power $D$ is $P_k$ plus the power in the neighbor on the side of
+the tone (at zero offset, $D=P_k$). Worst far rejection is $-10\log_{10}$
+of the largest $P_j/D$ over offsets and $|j-k|\geq4$. Integrated far
+rejection sums $P_j/D$ over these bins before taking the maximum over
+offsets. These are power ratios, not noise-floor measurements.
+
+\begin{table}[htbp]
+\centering
+\caption{Four-tap response at $M=16{,}384$. All entries are dB.
+Float, Q1.17 and Q2.16 give worst far rejection; the last column gives
+integrated far rejection. Adjacent rejection is for the centered tone.}
+\label{tab:aligned}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrr}
+\toprule
+Window & Adj.\ Q1.17 & Far float & Far Q1.17 & Far Q2.16 & Int.\ Q1.17\\
+\midrule
+Hamming      &50.26&73.29&73.39&72.84&61.78\\
+Chebyshev-60 &51.74&88.08&83.30&75.32&62.81\\
+Hann         &44.39&92.44&83.27&74.89&63.03\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+In Table~\ref{tab:aligned} only the coefficients are rounded; FIR products,
+sums and FFTs remain floating point. Q1.17 and Q2.16 denote signed 18-bit
+coefficients with 17 and 16 fractional bits, respectively. At fixed
+unit-energy scaling, the 65,536 coefficients use only part of the integer
+range. For a scaling control, we map each prototype's peak magnitude to
+131,071 before rounding and compensate the gain in floating point.
+Worst far rejection then becomes 73.29, 88.06 and 92.48 dB for Hamming,
+Chebyshev and Hann. Thus the loss of isolation in the fixed binary-point
+cases is not intrinsic to an 18-bit word. Realizing peak scaling in a
+datapath would also require checking accumulator headroom and output scaling.

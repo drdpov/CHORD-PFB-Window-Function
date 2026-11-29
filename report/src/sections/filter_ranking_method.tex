@@ -1,0 +1,90 @@
+\subsection{Filter ranking methodology}
+Each filter configuration is ranked using seven metrics: scalloping
+loss, adjacent-channel rejection, far-channel rejection, integrated
+far-channel rejection, equivalent noise bandwidth (ENBW), FIR
+multiply--accumulate operations per input sample, and nominal FIR latency.
+These metrics are indexed by $k=1,\ldots,7$, respectively.
+CPU runtime is retained as an experimental diagnostic but excluded from
+the score and Pareto objectives because it does not measure FPGA resource use.
+
+To combine metrics with different units, each measurement $x_{i,k}$
+for configuration $i$ is converted into a dimensionless utility:
+\begin{equation}
+u_{i,k} =
+\left\{
+\begin{array}{ll}
+1,
+    & x_k^{\max} \simeq x_k^{\min}, \\[4pt]
+\frac{x_k^{\max}-x_{i,k}}{x_k^{\max}-x_k^{\min}},
+    & k \in \{1,5,6,7\}, \\[8pt]
+\frac{x_{i,k}-x_k^{\min}}{x_k^{\max}-x_k^{\min}},
+    & k \in \{2,3,4\},
+\end{array}
+\right.
+\label{eq:pfb_utility}
+\end{equation}
+where $x_k^{\min}$ and $x_k^{\max}$ are calculated over all tested
+configurations, including those that fail the quality gates.
+Numerically indistinguishable extrema are assigned unit utility.
+Thus, higher utility always represents better performance: lower
+scalloping loss, ENBW, computational cost, and latency are
+preferred, whereas higher rejection is preferred.
+
+The balanced score is the weighted sum
+\begin{equation}
+S_i = 100 \sum_{k=1}^{7} w_k u_{i,k},
+\qquad
+\sum_{k=1}^{7} w_k = 1.
+\label{eq:pfb_balanced_score}
+\end{equation}
+The weights used in this comparison are listed in
+Table~\ref{tab:pfb_ranking_weights}. The score ranges from 0 to 100,
+with larger values indicating a better balance of spectral performance
+and implementation cost.
+
+These are application-specific preference weights, not an independent test of
+universal filter superiority.
+
+\begin{table}[htbp]
+\centering
+\caption{Weights used to calculate the balanced filter score}
+\label{tab:pfb_ranking_weights}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{ccccccc}
+\toprule
+Scalloping & Adjacent rej. & Far rej. & Integrated far rej.
+& ENBW & FIR cost & Latency \\
+\midrule
+0.25 & 0.20 & 0.15 & 0.10 & 0.10 & 0.10 & 0.10 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Configurations are ranked in descending order of $S_i$.
+Equal scores retain the original experiment enumeration order.
+The reported global rank includes all configurations; the eligible
+rank includes only configurations passing the quality gates.
+
+To prevent low implementation cost from compensating for inadequate
+channel isolation, eligibility is assessed relative to the 4-tap
+Hamming baseline, denoted by the subscript $0$:
+\begin{equation}
+\begin{array}{rcl}
+L_{\mathrm{s},i} & \leq & L_{\mathrm{s},0} + 0.5\,\mathrm{dB}, \\
+R_{\mathrm{adj},i} & \geq & R_{\mathrm{adj},0} - 6\,\mathrm{dB}, \\
+R_{\mathrm{far},i} & \geq & R_{\mathrm{far},0} - 3\,\mathrm{dB}, \\
+R_{\mathrm{int},i} & \geq & R_{\mathrm{int},0} - 3\,\mathrm{dB}.
+\end{array}
+\label{eq:pfb_quality_gates}
+\end{equation}
+Here, $L_{\mathrm{s}}$ denotes scalloping loss, and
+$R_{\mathrm{adj}}$, $R_{\mathrm{far}}$, and $R_{\mathrm{int}}$
+denote adjacent, far-channel, and integrated far-channel rejection,
+respectively. All four conditions must hold.
+The preferred balanced configuration is the eligible filter with
+the highest score within the chosen tap-count constraint. Pareto optimality
+is assessed over all tested configurations using the same seven objectives:
+a configuration is Pareto-optimal if no other configuration is at least as
+good in every objective and strictly better in at least one. It is reported
+separately and does not alter the ranking.

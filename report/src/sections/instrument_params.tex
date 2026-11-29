@@ -1,0 +1,9 @@
+\section{Instrument parameters}
+The reference design (Table~1 of \cite{F_Engine_Validation}) samples at
+$f_s=3.2$ GS/s with a 14-bit ADC and processes eight real samples per
+400 MHz clock. The CASPER \texttt{pfb\_fir\_real} front end uses four
+18-bit coefficients per branch. Frames of $M=16{,}384$ samples yield
+8,192 retained bins (DC included, Nyquist excluded) at $f_s/M=195.3125$
+kHz spacing. The reference uses 18-bit FFT twiddle components and 32-bit
+output components before the scaler reduces each real and imaginary part
+to four bits.

@@ -1,0 +1,15 @@
+\section{Introduction}
+
+A polyphase filter bank (PFB) separates a broadband voltage stream into coarse
+frequency channels \cite{PFB_Basics}. The Canadian Hydrogen Observatory and
+Radio Transient Detector (CHORD) \cite{CHORD_Overview} uses a four-tap-per-branch
+Hamming prototype in its F-engine. Its published design considers FPGA
+resources, sidelobe leakage, and subsequent upchannelization
+\cite{F_Engine_Validation}. These criteria need not favor the same window:
+a distant narrowband interferer probes the stopband, whereas fine-bin power
+near a coarse-channel boundary also depends on the passband shape.
+We ask which of these observables improves when only the coefficient ROM
+changes. The experiments use published architectural dimensions and independent
+prototype implementations.
+
+

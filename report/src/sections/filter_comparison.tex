@@ -1,0 +1,21 @@
+\section{PFB Filter Comparison}
+
+We sweep 1,001 evenly spaced tone offsets from $-0.5$ to $+0.5$
+channel around interior bin 4096. The response includes both frequency
+images of the real tone and averages over input phase. Separate
+time-domain checks cover DC and near-Nyquist tones.
+
+\subsection{Implementation complexity}
+At equal tap count and arithmetic precision, the windows have the same nominal
+FIR arithmetic complexity and coefficient-storage requirements in a ROM-fed,
+DSP-based PFB. Window coefficients are calculated offline, so changing from
+Hamming to Hann or Dolph--Chebyshev does not require evaluating the window
+function in the FPGA. Synthesized resource utilization may nevertheless differ
+slightly due to coefficient-dependent ROM or logic optimization. Exploiting
+coefficient symmetry, exact zeros, or constant-multiplier structure can also
+change resource usage when supported by the implementation.
+
+To retain the baseline's nominal FIR arithmetic complexity, the final
+replacement is selected among eligible 4-tap configurations. Higher tap counts
+remain in the comparison to illustrate spectral and implementation-cost
+trade-offs, rather than to serve as equal-cost replacements.

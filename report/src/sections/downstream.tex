@@ -1,0 +1,128 @@
+\section{Does leakage survive output requantization?}
+We first scale an isolated centered real tone to a complex RMS radius of
+seven codes. Each output component is rounded to nearest and clipped to
+$[-8,7]$. With Q1.17 coefficients, the centered adjacent-bin peak is below
+0.060 code for all three windows, and the peak in any far bin over the
+sweep is below 0.002 code. Both are below the half-code threshold: reading
+zero in the output does not measure the rejection. The target bin is
+measurable; phase averaging over 8,192 phases gives post-quantizer
+scalloping losses of 6.55, 6.17 and 6.57 dB for Hamming, Chebyshev and
+Hann, respectively.
+
+For a second experiment we add a real sinusoid to unit-variance white
+Gaussian noise. A common scaler gives approximately two codes RMS per
+noise-only I or Q component. Input amplitude is the same for all three
+windows; we specify it by the unquantized centered Hamming tone power
+relative to its channel noise power (55 or 70 dB). These are stress-test
+levels; the source channel can saturate. We measure a different channel,
+at separations of $+4$, $+8$ and $+16$ bins, with the tone at offsets
+0, 0.375 and 0.5 from bin 4096. The FIR and FFT remain linear up to the
+output quantizer; ADC clipping and analog nonlinearities are not modeled.
+
+For each configuration we integrate $2^{20}$ independent tone-on and
+$2^{20}$ independent noise-only records, with uniform random tone phase.
+Instead of generating an entire ADC record for each output, we draw the
+selected windows' I/Q components jointly from their exact Gaussian
+covariance: for a matrix $W$ of real and imaginary coefficient-weighted
+DFT rows, this covariance is $WW^\mathsf{T}$. Both real-tone images are
+added before quantization. We estimate excess power as
+$100(\overline{P}_{\rm on}/\overline{P}_{\rm off}-1)$; a small negative
+estimate is possible for unresolved leakage. Table~\ref{tab:rfi} reports
+the nearest tested far bin. At the higher level the centered interferer
+is detectable for all three designs. At offset 0.375 even the Hamming
+excess is unresolved: replacing the worst-case sidelobe specification
+with a single tone placement would give a misleading comparison.
+
+\begin{table}[htbp]
+\centering
+\caption{Excess power (\% of noise-only output power) at bin 4100
+after 4+4-bit quantization. Uncertainties are one standard error from
+64 independent batches, in percentage points.}
+\label{tab:rfi}
+\begin{tabular}{rrrrr}
+\toprule
+Level (dB) & Offset & Hamming & Chebyshev-60 & Hann\\
+\midrule
+55 & 0     & $0.35\pm0.15$ & $-0.07\pm0.15$ & $-0.15\pm0.15$\\
+70 & 0     & $15.78\pm0.14$ & $1.99\pm0.13$ & $0.60\pm0.13$\\
+70 & 0.375 & $0.05\pm0.14$  & $0.07\pm0.14$ & $0.61\pm0.14$\\
+70 & 0.5   & $22.10\pm0.16$ & $0.46\pm0.14$ & $0.05\pm0.14$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Eightfold upchannelization}
+Far-bin isolation does not predict fine-bin photometry. We apply an
+eight-point rectangular FFT independently to eight successive outputs of
+each coarse channel, without inversion or cross-channel reconstruction
+(see \cite{Inverting_PFB} for the latter problem). A direct 131,072-point
+real-input FFT of the same noise and tone provides a 24.414 kHz reference.
+Its input interval is centered on that of the eight overlapping FIR outputs.
+We sweep 33 equally spaced tone positions from bin 4096 to 4097 at a
+bin-centered direct-FFT tone-to-noise ratio of 8.676 dB. For each position,
+the coarse channel containing the tone supplies the secondary FFT; at the
+boundary we use the higher coarse channel. We compare the same nearest
+physical fine bin in both spectra, breaking ties upward.
+
+All designs use Q1.17 coefficients, the same noise-RMS scaler as the
+leakage experiment, and the same 2,048 independent real-noise records and
+random tone phases. Powers are integrated before taking the ratio, with
+coherent gains matched at the coarse-channel center.
+Figure~\ref{fig:fine} shows total power (tone plus noise). The mean
+absolute error over positions is 1.354 dB for Hamming, 1.469 dB for
+Chebyshev and 1.501 dB for Hann. Relative to Hamming, the increases
+are $0.115\pm0.0014$ and $0.147\pm0.0012$ dB (paired jackknife standard
+errors over 64 record groups). Exactly at the boundary, Chebyshev has
+the smallest deficit: 5.41 dB versus 5.52 dB for Hamming and 5.55 dB
+for Hann. The mean and boundary results favor different windows.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{assets/upchannelization.pdf}
+\caption{Integrated nearest fine-bin power relative to the direct FFT.
+Zero horizontal offset is the coarse-channel boundary. The oscillation
+also depends on the tone's position within a fine bin.}
+\label{fig:fine}
+\end{figure}
+
+\section{Scaled FPGA comparison}
+We synthesize the FIR front end for a Lattice ECP5-85F (speed grade~6).
+This test uses 1,024 branches, eight real samples per clock, signed
+14-bit inputs, Q2.16 coefficients, a 34-bit accumulator and an 18-bit
+rounded and saturated FIR output. Changing the ROM alone gives the
+results in Table~\ref{tab:fpga}. All three RTL variants matched the
+integer reference on 384 eight-lane output groups each.
+
+\begin{table}[htbp]
+\centering
+\caption{Scaled FIR implementation, Yosys and nextpnr. Clock range
+is post-route across the same five seeds per window.}
+\label{tab:fpga}
+\begin{tabular}{lrrrr}
+\toprule
+Window & Multipliers & Block RAMs & Flip-flops & Clock (MHz)\\
+\midrule
+Hamming &32&29&3,208&99.96--102.64\\
+Chebyshev-60 &32&30&3,246&100.18--103.32\\
+Hann &32&30&3,246&100.18--103.32\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All variants use 3,081 packed combinational cells. The small memory and
+register differences reflect inferred ROM mapping; the overlapping timing
+ranges do not establish a speed advantage. At the 100 MHz target the FIR
+accepts 800 MS/s. This does not establish timing closure for a complete
+16,384-branch, 3.2 GS/s F-engine.
+
+\section{Conclusion}
+Chebyshev-60 is a useful choice when both adjacent isolation and distant
+interference matter. Its advantage over Hamming survives a noise-loaded
+output quantizer for a strong centered interferer, without increasing the
+multiplier count in our scaled FIR. The size of the improvement depends
+on coefficient scaling; with unit-energy Q2.16 coefficients the worst
+far-channel advantage is only 2.48 dB. Hann offers greater floating-point
+far rejection at the expense of adjacent rejection. Hamming gives the
+smallest average fine-bin power error in the tested upchannelizer.
+An instrument-level choice therefore requires the actual scaler settings,
+interference environment and backend power estimator.

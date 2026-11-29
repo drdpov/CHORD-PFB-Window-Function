@@ -1,0 +1,80 @@
+\subsection{Filter Ranking}
+Based on (\ref{eq:pfb_quality_gates}) and Table~\ref{tab:pfb_baseline},
+the quality-gate thresholds are:
+scalloping loss $\leq 6.58$ dB;
+adjacent rejection $\geq 44.25$ dB;
+far rejection $\geq 70.29$ dB;
+integrated far rejection $\geq 66.03$ dB.
+
+\begin{table}[htbp]
+\centering
+\caption{Baseline PFB filter performance}
+\label{tab:pfb_baseline}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r l r r r r r r c c}
+\toprule
+Rank & Window & Taps & Score & Scalloping & Adjacent & Far & ENBW & Eligible & Pareto \\
+     &        &      &       & (dB)       & rej. (dB) & rej. (dB) & (ch.) & & \\
+\midrule
+36 & hamming & 4 & 46.46 & 6.08 & 50.25 & 73.29 & 0.799 & yes & no \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Top 15 eligible PFB filter configurations ranked by balanced score}
+\label{tab:pfb_top15}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{r l r r r r r r c c}
+\toprule
+Rank & Window & Taps & Score & Scalloping & Adjacent & Far & ENBW & Eligible & Pareto \\
+     &        &      &       & (dB)       & rej. (dB) & rej. (dB) & (ch.) & & \\
+\midrule
+1  & nuttall         & 8  & 67.52 & 6.02 & 154.70 & 129.84 & 0.849 & yes & yes \\
+2  & kaiser\_12.0    & 8  & 65.56 & 6.02 & 120.39 & 140.54 & 0.847 & yes & yes \\
+3  & blackmanharris  & 8  & 64.70 & 6.02 & 108.68 & 143.31 & 0.847 & yes & yes \\
+5  & chebwin\_100    & 8  & 62.57 & 6.02 & 120.39 & 128.04 & 0.852 & yes & yes \\
+16 & kaiser\_12.0    & 16 & 54.55 & 6.02 & 122.03 & 147.63 & 0.924 & yes & yes \\
+17 & kaiser\_8.6     & 8  & 54.43 & 6.02 & 88.44  & 113.64 & 0.871 & yes & no \\
+18 & chebwin\_80     & 8  & 54.42 & 6.02 & 93.73  & 110.56 & 0.869 & yes & no \\
+20 & blackman        & 8  & 54.15 & 6.02 & 75.82  & 119.45 & 0.871 & yes & no \\
+22 & blackmanharris  & 16 & 53.96 & 6.02 & 112.45 & 152.42 & 0.924 & yes & yes \\
+26 & chebwin\_60     & 4  & 50.95 & 5.97 & 51.78  & 88.08  & 0.784 & yes & yes \\
+27 & chebwin\_100    & 16 & 50.93 & 6.02 & 120.13 & 133.82 & 0.926 & yes & no \\
+29 & hann            & 4  & 50.64 & 6.12 & 44.38  & 92.44  & 0.776 & yes & yes \\
+31 & nuttall         & 16 & 49.88 & 6.02 & 115.35 & 132.32 & 0.925 & yes & no \\
+32 & hann            & 8  & 49.69 & 6.03 & 62.45  & 110.47 & 0.895 & yes & no \\
+33 & chebwin\_60     & 8  & 49.53 & 6.02 & 89.48  & 93.81  & 0.888 & yes & no \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Table~\ref{tab:pfb_top15} lists the 15 highest-scoring eligible configurations;
+the rank column refers to their positions among all 48 tested configurations.
+The 8-tap Nuttall prototype has the highest eligible score overall. Several
+8- and 16-tap prototypes also outperform the 4-tap Hamming baseline, but they
+do not satisfy the equal-tap-count replacement constraint.
+
+Figure~\ref{fig:pfb_score_heatmap} summarizes the balanced scores across all
+window functions and tap counts. Unlike Table~\ref{tab:pfb_top15}, it also
+includes configurations that fail the quality gates; a high score alone does
+not establish eligibility.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]
+{assets/score_heatmap.png}
+\caption{Balanced weighted scores for all 48 real-input, floating-point PFB
+prototype configurations using the weights in Table~\ref{tab:pfb_ranking_weights}.
+Higher scores are better. Quality-gate eligibility is not indicated.}
+\label{fig:pfb_score_heatmap}
+\end{figure}
+
+Under these application-specific weights, the four-tap Chebyshev-60
+prototype scores 50.95, compared with 50.64 for Hann and 46.46 for Hamming.
+Hann gives 4.36 dB more floating-point worst far rejection than Chebyshev,
+but 7.40 dB less centered-tone adjacent rejection. The composite ranking
+therefore depends on which interference offsets matter.

@@ -1,0 +1,45 @@
+\documentclass{article}
+
+\usepackage{biblatex}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+
+\addbibresource{references.bib}
+
+\title{Leakage and Upchannelization Trade-offs in a Four-Tap Polyphase Filter Bank for CHORD-like Spectrometers}
+
+\author{Andrei Popov}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+    We compare prototype windows for a critically sampled real-input channelizer
+    modeled on the CHORD F-engine. At four taps per branch, replacing Hamming
+    with a 60-dB Dolph--Chebyshev window improves worst far-channel rejection
+    by 14.79 dB in floating point, by 9.91 dB with unit-energy Q1.17
+    coefficients, and by 2.48 dB with unit-energy Q2.16 coefficients.
+    Hann nearly ties Chebyshev in Q1.17 worst far-channel rejection but gives
+    7.35 dB less centered-tone adjacent rejection. A noise-loaded 4+4-bit
+    output test resolves differences in leakage for strong interferers.
+    Hamming gives the smallest mean absolute fine-bin power error after
+    independent eightfold upchannelization. A scaled FPGA implementation
+    uses 32 multipliers for each window. The preferred window therefore
+    depends on the coefficient scaling and on the downstream observable.
+\end{abstract}
+
+\input{sections/instrument_params.tex}
+\input{sections/instrument_params.tex}
+\input{sections/prototypes.tex}
+\input{sections/filter_ranking_method.tex}
+\input{sections/ranking.tex}
+\input{sections/downstream.tex}
+
+\begingroup
+\setlength{\emergencystretch}{2em}
+\printbibliography
+\endgroup
+
+\end{document}
