@@ -4,6 +4,10 @@ $f_s=3.2$ GS/s with a 14-bit ADC and processes eight real samples per
 400 MHz clock. The CASPER \texttt{pfb\_fir\_real} front end uses four
 18-bit coefficients per branch. Frames of $M=16{,}384$ samples yield
 8,192 retained bins (DC included, Nyquist excluded) at $f_s/M=195.3125$
-kHz spacing. The reference uses 18-bit FFT twiddle components and 32-bit
-output components before the scaler reduces each real and imaginary part
-to four bits.
+kHz spacing. The FFT rotates complex values using coefficients called
+\emph{twiddle factors}; the real and imaginary parts of each factor are
+represented with 18 bits each. At the FFT output, the scaler reduces each
+32-bit real or imaginary component to four bits.
+Section~\ref{sec:scaled-fpga} compares the three windows in a
+smaller FPGA implementation of the FIR front end: it retains eight samples
+per clock but uses 1,024 branches and ends before the FFT and output scaler.

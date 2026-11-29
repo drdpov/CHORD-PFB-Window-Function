@@ -4,8 +4,6 @@ loss, adjacent-channel rejection, far-channel rejection, integrated
 far-channel rejection, equivalent noise bandwidth (ENBW), FIR
 multiply--accumulate operations per input sample, and nominal FIR latency.
 These metrics are indexed by $k=1,\ldots,7$, respectively.
-CPU runtime is retained as an experimental diagnostic but excluded from
-the score and Pareto objectives because it does not measure FPGA resource use.
 
 To combine metrics with different units, each measurement $x_{i,k}$
 for configuration $i$ is converted into a dimensionless utility:

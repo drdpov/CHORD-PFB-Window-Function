@@ -16,15 +16,21 @@ not give the same ordering as the maximum over offsets.}
 \label{fig:prototypes}
 \end{figure}
 
-For a tone swept about bin $k=4096$, let $P_j$ be its phase-averaged power
-in bin $j$, normalized to the centered response in $k$. Scalloping is the
-largest loss in $P_k$ over the sweep. Adjacent rejection uses the larger of
-$P_{k-1}$ and $P_{k+1}$ \emph{at zero offset}. At each nonzero offset the
-desired power $D$ is $P_k$ plus the power in the neighbor on the side of
-the tone (at zero offset, $D=P_k$). Worst far rejection is $-10\log_{10}$
-of the largest $P_j/D$ over offsets and $|j-k|\geq4$. Integrated far
-rejection sums $P_j/D$ over these bins before taking the maximum over
-offsets. These are power ratios, not noise-floor measurements.
+Table~\ref{tab:aligned} distinguishes leakage into a neighboring channel
+from leakage several channels away. We sweep a tone from half a bin below
+to half a bin above $k=4096$ and average the power in each bin over tone
+phase. The largest drop in bin $k$ relative to its response to a centered
+tone is the \emph{scalloping loss}. With the tone centered, \emph{adjacent
+rejection} is the power in bin $k$ divided by the power in the stronger of
+its two neighbors, expressed in dB.
+
+For the two far-rejection measures, we count bins at least four bins from
+$k$. At each offset we divide leakage power by the desired power: the
+power in bin $k$ for a centered tone, or the combined power in $k$ and
+the neighbor toward which the tone is displaced. \emph{Worst far rejection}
+uses the strongest far bin; \emph{integrated far rejection} uses the sum
+over all far bins. Each is reported as $-10\log_{10}$ of the largest
+leakage fraction observed in the sweep, so higher rejection means less leakage.
 
 \begin{table}[htbp]
 \centering
@@ -52,6 +58,7 @@ unit-energy scaling, the 65,536 coefficients use only part of the integer
 range. For a scaling control, we map each prototype's peak magnitude to
 131,071 before rounding and compensate the gain in floating point.
 Worst far rejection then becomes 73.29, 88.06 and 92.48 dB for Hamming,
-Chebyshev and Hann. Thus the loss of isolation in the fixed binary-point
-cases is not intrinsic to an 18-bit word. Realizing peak scaling in a
-datapath would also require checking accumulator headroom and output scaling.
+Chebyshev and Hann, close to the floating-point values for all three
+windows. The loss of isolation therefore depends on how much of the
+18-bit range the coefficients occupy. Peak scaling is a numerical control;
+the FPGA results in Section~\ref{sec:scaled-fpga} use fixed Q2.16 coefficients.

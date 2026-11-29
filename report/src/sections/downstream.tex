@@ -1,37 +1,46 @@
 \section{Does leakage survive output requantization?}
-We first scale an isolated centered real tone to a complex RMS radius of
-seven codes. Each output component is rounded to nearest and clipped to
-$[-8,7]$. With Q1.17 coefficients, the centered adjacent-bin peak is below
-0.060 code for all three windows, and the peak in any far bin over the
-sweep is below 0.002 code. Both are below the half-code threshold: reading
-zero in the output does not measure the rejection. The target bin is
-measurable; phase averaging over 8,192 phases gives post-quantizer
-scalloping losses of 6.55, 6.17 and 6.57 dB for Hamming, Chebyshev and
-Hann, respectively.
+The rejection values in Table~\ref{tab:aligned} describe leakage before
+the FFT output is reduced to four bits per component. Can the differences
+between the three windows still be measured at that output? We use Q1.17
+coefficients and first test an isolated real tone. We set the gain so that
+the RMS magnitude of the complex output in the tone's bin is seven code
+steps when the tone is centered. We then round each real and imaginary
+component to the nearest integer and clip it to $[-8,7]$.
 
-For a second experiment we add a real sinusoid to unit-variance white
-Gaussian noise. A common scaler gives approximately two codes RMS per
-noise-only I or Q component. Input amplitude is the same for all three
-windows; we specify it by the unquantized centered Hamming tone power
-relative to its channel noise power (55 or 70 dB). These are stress-test
-levels; the source channel can saturate. We measure a different channel,
-at separations of $+4$, $+8$ and $+16$ bins, with the tone at offsets
-0, 0.375 and 0.5 from bin 4096. The FIR and FFT remain linear up to the
-output quantizer; ADC clipping and analog nonlinearities are not modeled.
+For all three windows, the adjacent-bin peak for a centered tone is below
+0.060 code step, and the peak in any far bin over the sweep is below
+0.002 step. Both round to zero: the isolated tone cannot distinguish the
+windows by their leakage at this gain. Scalloping remains measurable in
+the tone's own bin. Averaging over 8,192 tone phases gives scalloping
+losses of 6.55, 6.17 and 6.57 dB after rounding for Hamming, Chebyshev
+and Hann, respectively.
 
-For each configuration we integrate $2^{20}$ independent tone-on and
-$2^{20}$ independent noise-only records, with uniform random tone phase.
-Instead of generating an entire ADC record for each output, we draw the
-selected windows' I/Q components jointly from their exact Gaussian
-covariance: for a matrix $W$ of real and imaginary coefficient-weighted
-DFT rows, this covariance is $WW^\mathsf{T}$. Both real-tone images are
-added before quantization. We estimate excess power as
-$100(\overline{P}_{\rm on}/\overline{P}_{\rm off}-1)$; a small negative
-estimate is possible for unresolved leakage. Table~\ref{tab:rfi} reports
-the nearest tested far bin. At the higher level the centered interferer
-is detectable for all three designs. At offset 0.375 even the Hamming
-excess is unresolved: replacing the worst-case sidelobe specification
-with a single tone placement would give a misleading comparison.
+With noise present, even a small leaked signal can change how often a
+component crosses a rounding threshold. We therefore compare mean output
+power in a far bin with and without an interfering tone. We add the tone
+to unit-variance white Gaussian noise and use a common gain that gives
+about two code steps RMS per noise-only component. The two input tone
+levels are the same for all windows: in the unquantized Hamming channel,
+a centered tone is 55 or 70 dB above the channel noise power. The tone's
+own output channel can saturate at these levels. The FIR and FFT are
+linear in this test; only the output quantizer clips.
+
+We place the tone 0, 0.375 or 0.5 bin above bin 4096 and measure bins
+4, 8 and 16 bins above 4096. For each case we average $2^{20}$ independent
+records with the tone present (uniform random phase) and $2^{20}$ with
+noise alone. We sample the real and imaginary noise components for all
+three windows jointly. Their covariance is $WW^\mathsf{T}$, where the
+rows of $W$ are the real and imaginary parts of the coefficient-weighted
+DFT rows. We add both frequency images of the real tone before rounding.
+
+Table~\ref{tab:rfi} reports the percentage increase in mean power,
+$100(\overline{P}_{\rm on}/\overline{P}_{\rm off}-1)$, in the nearest
+tested far bin (4100). Sampling uncertainty can give a small negative
+estimate when the excess is too small to resolve. For the centered 70 dB tone, the increase is
+15.78\% with Hamming, 1.99\% with Chebyshev and 0.60\% with Hann.
+Moving the same tone 0.375 bin leaves no resolved increase for any
+window. Thus four-bit outputs can distinguish the windows after power
+averaging, but detectability depends on where the interferer falls.
 
 \begin{table}[htbp]
 \centering
@@ -52,33 +61,44 @@ Level (dB) & Offset & Hamming & Chebyshev-60 & Hann\\
 \end{table}
 
 \section{Eightfold upchannelization}
-Far-bin isolation does not predict fine-bin photometry. We apply an
-eight-point rectangular FFT independently to eight successive outputs of
-each coarse channel, without inversion or cross-channel reconstruction
-(see \cite{Inverting_PFB} for the latter problem). A direct 131,072-point
-real-input FFT of the same noise and tone provides a 24.414 kHz reference.
-Its input interval is centered on that of the eight overlapping FIR outputs.
-We sweep 33 equally spaced tone positions from bin 4096 to 4097 at a
-bin-centered direct-FFT tone-to-noise ratio of 8.676 dB. For each position,
-the coarse channel containing the tone supplies the secondary FFT; at the
-boundary we use the higher coarse channel. We compare the same nearest
-physical fine bin in both spectra, breaking ties upward.
+The preceding test measures unwanted power several channels from a tone.
+Here we ask how accurately the channel \emph{containing} the tone measures
+its power when that channel is divided into eight finer frequency bins.
+We take an eight-point FFT of eight successive complex outputs from each
+coarse channel, using four bits per component and a rectangular window. Each channel is
+processed independently, without reconstructing the signal from adjacent
+channels (see \cite{Inverting_PFB}). As a reference, we take a single
+131,072-point FFT directly on the same real input. Both methods give
+24.414 kHz bin spacing; the reference interval is centered on the input
+interval covered by the eight overlapping FIR outputs.
 
-All designs use Q1.17 coefficients, the same noise-RMS scaler as the
-leakage experiment, and the same 2,048 independent real-noise records and
-random tone phases. Powers are integrated before taking the ratio, with
-coherent gains matched at the coarse-channel center.
-Figure~\ref{fig:fine} shows total power (tone plus noise). The mean
-absolute error over positions is 1.354 dB for Hamming, 1.469 dB for
-Chebyshev and 1.501 dB for Hann. Relative to Hamming, the increases
-are $0.115\pm0.0014$ and $0.147\pm0.0012$ dB (paired jackknife standard
-errors over 64 record groups). Exactly at the boundary, Chebyshev has
-the smallest deficit: 5.41 dB versus 5.52 dB for Hamming and 5.55 dB
-for Hann. The mean and boundary results favor different windows.
+We move the tone through 33 equally spaced frequencies from the center of
+coarse bin 4096 to the center of bin 4097. Its level gives a tone-to-noise
+ratio of 8.676 dB when centered on a direct-FFT bin. At each position we
+select the coarse channel containing the tone, then compare its nearest
+fine bin with the direct-FFT bin at the same frequency. At the shared
+coarse-channel boundary we select channel 4097; a tie between two fine
+bins goes to the higher frequency.
 
-\begin{figure}[htbp]
+All three windows use Q1.17 coefficients, the same output gain as in the
+noise-loaded leakage test, and the same 2,048 independent noise records
+and random tone phases. We match the gain for a tone at the coarse-channel
+center. For each tone position, we sum the fine-bin power (tone plus noise)
+over the records for each method, then express the ratio of the PFB-based
+sum to the direct-FFT sum in dB. Zero dB means the two methods agree.
+
+Figure~\ref{fig:fine} shows how this power error varies across the channel
+boundary. Hamming has the smallest mean absolute error across the sweep:
+1.354 dB, compared with 1.469 dB for Chebyshev and 1.501 dB for Hann.
+The increases relative to Hamming are $0.115\pm0.0014$ and
+$0.147\pm0.0012$ dB, respectively (paired jackknife standard errors over
+64 record groups). At the boundary itself, all three windows underestimate
+the reference power. Chebyshev has the smallest deficit there: 5.41 dB,
+compared with 5.52 dB for Hamming and 5.55 dB for Hann.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.9\linewidth]{assets/upchannelization.pdf}
+\includegraphics[width=0.9\linewidth,height=0.33\textheight,keepaspectratio]{assets/upchannelization.pdf}
 \caption{Integrated nearest fine-bin power relative to the direct FFT.
 Zero horizontal offset is the coarse-channel boundary. The oscillation
 also depends on the tone's position within a fine bin.}
@@ -86,6 +106,7 @@ also depends on the tone's position within a fine bin.}
 \end{figure}
 
 \section{Scaled FPGA comparison}
+\label{sec:scaled-fpga}
 We synthesize the FIR front end for a Lattice ECP5-85F (speed grade~6).
 This test uses 1,024 branches, eight real samples per clock, signed
 14-bit inputs, Q2.16 coefficients, a 34-bit accumulator and an 18-bit
