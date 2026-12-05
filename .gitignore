@@ -1,3 +1,7 @@
 /report/src/build/
 __pycache__/
-
+/code/simulation_results/
+/code/fpga_pfb/build/
+/code/fpga_pfb/coeffs/
+/code/fpga_pfb/vectors/
+/code/fpga_pfb/reports/

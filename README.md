@@ -29,11 +29,36 @@ splitting a channel into finer bins, and the FPGA resources each window uses.
 
 ## Repository layout
 
+- [`code/`](code/) — Python experiments and the scaled FPGA implementation.
 - [`report/paper.pdf`](report/paper.pdf) — compiled report.
 - [`report/src/paper.tex`](report/src/paper.tex) — LaTeX entry point.
 - [`report/src/sections/`](report/src/sections/) — report text and tables.
 - [`report/src/assets/`](report/src/assets/) — figures included in the report.
 - [`report/src/references.bib`](report/src/references.bib) — bibliography.
+
+## Run the experiments
+
+From the repository root, install the Python dependencies and enter `code/`:
+
+```sh
+python -m pip install -r requirements.txt
+cd code
+```
+
+Run the desired experiment below. Results go to `simulation_results/`.
+
+| Report experiment | Command |
+| --- | --- |
+| Floating-point filter ranking | `python main_experiments.py` |
+| Four-tap coefficient precision and peak scaling | `python quantized_18bit_comparison.py` |
+| Four-bit output, isolated tone | `python quantized_4plus4_output_comparison.py` |
+| Four-bit output, tone plus noise | `python noisy_leakage_comparison.py` |
+| Eightfold upchannelization | `python secondary_fft_8x_comparison.py` |
+
+For the FPGA comparison, run `make -C fpga_pfb sim` from `code/` to generate
+the coefficient ROMs and check all three windows with Icarus Verilog.
+`make -C fpga_pfb timing-sweep` synthesizes with Yosys and routes each window
+with five seeds using `nextpnr-ecp5`, writing `fpga_pfb/reports/timing_seeds.csv`.
 
 ## Build the report
 
